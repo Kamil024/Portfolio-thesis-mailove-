@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 const galleryImages = Array.from({ length: 26 }, (_, index) => ({
-  src: `/Photos/${index + 1}.png`,
+  src: `${import.meta.env.BASE_URL}Photos/${index + 1}.png`,
   alt: `Portfolio photo ${index + 1}`,
 }));
 
@@ -310,7 +310,7 @@ function App() {
                   ['Ybañez.jpg', 'Ybañez, Renier V.'],
                 ].map(([file, name]) => (
                   <figure className="researcher-card" key={name}>
-                    <img src={`/Photos/${file}`} alt={name} />
+                    <img src={`${import.meta.env.BASE_URL}Photos/${file}`} alt={name} />
                     <figcaption>{name}</figcaption>
                   </figure>
                 ))}
