@@ -14,11 +14,63 @@ const photoAssets = import.meta.glob([
   import: 'default',
 });
 
-const galleryImages = Array.from({ length: 26 }, (_, index) => ({
-  src: photoAssets[`../Photos/${index + 1}.png`],
-  alt: `Portfolio photo ${index + 1}`,
-  caption: 'CHMSU PRISM portfolio',
-}));
+const sportsPhotoNumbers = new Set([7, 8, 20, 21, 22, 23, 24, 26]);
+const galleryCategoryLabels = {
+  exterior: 'Exterior views',
+  interior: 'Interior spaces',
+  sports: 'Sports & recreation',
+};
+const galleryImages = Array.from({ length: 26 }, (_, index) => {
+  const photoNumber = index + 1;
+  const category = photoNumber <= 4
+    ? 'exterior'
+    : sportsPhotoNumbers.has(photoNumber)
+      ? 'sports'
+      : 'interior';
+
+  return {
+    src: photoAssets[`../Photos/${photoNumber}.png`],
+    alt: `CHMSU PRISM ${galleryCategoryLabels[category]} — photo ${photoNumber}`,
+    caption: `CHMSU PRISM ${galleryCategoryLabels[category]}`,
+    category,
+  };
+});
+
+const galleryFilters = [
+  { id: 'all', label: 'All photos' },
+  { id: 'exterior', label: galleryCategoryLabels.exterior },
+  { id: 'interior', label: galleryCategoryLabels.interior },
+  { id: 'sports', label: galleryCategoryLabels.sports },
+];
+
+const navigationLinks = [
+  { id: 'abstract', label: 'Abstract' },
+  { id: 'research', label: 'Research' },
+  { id: 'process', label: 'Process' },
+  { id: 'findings', label: 'Findings' },
+  { id: 'gallery', label: 'Gallery' },
+  { id: 'media', label: 'Media' },
+  { id: 'contact', label: 'Contact' },
+];
+
+const processSteps = [
+  {
+    title: 'Research & site study',
+    description: 'Understand the campus context, site conditions, and arena requirements.',
+  },
+  {
+    title: 'Design development',
+    description: 'Shape a four-storey, multi-purpose arena around function and sustainability.',
+  },
+  {
+    title: 'Plans & visualization',
+    description: 'Develop the architectural set, perspectives, storyboard, and 3D walkthrough.',
+  },
+  {
+    title: 'Evaluation',
+    description: 'Review the proposal for location, function, aesthetics, sustainability, and budget.',
+  },
+];
 
 const contactLinks = [
   'macapobremai@gmail.com',
@@ -39,9 +91,28 @@ const initialToolPositions = {
 
 function App() {
   const [selectedIndex, setSelectedIndex] = useState(null);
+  const [activeSection, setActiveSection] = useState('');
+  const [activeGalleryFilter, setActiveGalleryFilter] = useState('all');
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const [toolPositions, setToolPositions] = useState(initialToolPositions);
   const [draggingId, setDraggingId] = useState(null);
   const dragRef = useRef(null);
+  const scrollProgressRef = useRef(null);
+  const filteredGalleryImages = galleryImages
+    .map((image, index) => ({ image, index }))
+    .filter(({ image }) => activeGalleryFilter === 'all' || image.category === activeGalleryFilter);
+
+  const navigateGallery = (direction) => {
+    setSelectedIndex((currentIndex) => {
+      const currentVisibleIndex = filteredGalleryImages.findIndex(({ index }) => index === currentIndex);
+      if (currentVisibleIndex === -1 || !filteredGalleryImages.length) return currentIndex;
+
+      const nextVisibleIndex = (
+        currentVisibleIndex + direction + filteredGalleryImages.length
+      ) % filteredGalleryImages.length;
+      return filteredGalleryImages[nextVisibleIndex].index;
+    });
+  };
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -118,7 +189,7 @@ function App() {
     ) return;
 
     const revealElements = document.querySelectorAll(
-      '.section, .info-card, .showcase-card, .contributors-block, .timeline-item'
+      '.section, .info-card, .showcase-card, .contributors-block, .timeline-item, .process-step'
     );
     const observer = new IntersectionObserver(
       (entries, activeObserver) => {
@@ -141,6 +212,58 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const sections = navigationLinks
+      .map(({ id }) => document.getElementById(id))
+      .filter(Boolean);
+
+    if (!('IntersectionObserver' in window)) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: '-20% 0px -70% 0px' }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let frameId = 0;
+
+    const updateScrollIndicators = () => {
+      if (frameId) return;
+
+      frameId = window.requestAnimationFrame(() => {
+        const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = scrollableHeight > 0
+          ? Math.min(100, Math.max(0, (window.scrollY / scrollableHeight) * 100))
+          : 0;
+
+        if (scrollProgressRef.current) {
+          scrollProgressRef.current.style.width = `${progress}%`;
+        }
+
+        setShowBackToTop(window.scrollY > 500);
+        frameId = 0;
+      });
+    };
+
+    updateScrollIndicators();
+    window.addEventListener('scroll', updateScrollIndicators, { passive: true });
+    window.addEventListener('resize', updateScrollIndicators);
+
+    return () => {
+      window.removeEventListener('scroll', updateScrollIndicators);
+      window.removeEventListener('resize', updateScrollIndicators);
+      window.cancelAnimationFrame(frameId);
+    };
+  }, []);
+
+  useEffect(() => {
     const handleKeyDown = (event) => {
       if (selectedIndex === null) return;
 
@@ -149,18 +272,13 @@ function App() {
         return;
       }
 
-      if (event.key === 'ArrowRight') {
-        setSelectedIndex((prev) => (prev + 1) % galleryImages.length);
-      }
-
-      if (event.key === 'ArrowLeft') {
-        setSelectedIndex((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
-      }
+      if (event.key === 'ArrowRight') navigateGallery(1);
+      if (event.key === 'ArrowLeft') navigateGallery(-1);
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedIndex]);
+  }, [selectedIndex, activeGalleryFilter]);
 
   useEffect(() => {
     if (selectedIndex === null) {
@@ -178,8 +296,9 @@ function App() {
 
   const openLightbox = (index) => setSelectedIndex(index);
   const closeLightbox = () => setSelectedIndex(null);
-  const goToNext = () => setSelectedIndex((prev) => (prev + 1) % galleryImages.length);
-  const goToPrevious = () => setSelectedIndex((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
+  const selectedGalleryPosition = filteredGalleryImages.findIndex(({ index }) => index === selectedIndex);
+  const goToNext = () => navigateGallery(1);
+  const goToPrevious = () => navigateGallery(-1);
 
   return (
     <>
@@ -205,7 +324,7 @@ function App() {
             </button>
             <div className="lightbox-meta" aria-live="polite" aria-atomic="true">
               <span className="lightbox-count">
-                Photo {String(selectedIndex + 1).padStart(2, '0')} / {String(galleryImages.length).padStart(2, '0')}
+                Photo {String(selectedGalleryPosition + 1).padStart(2, '0')} / {String(filteredGalleryImages.length).padStart(2, '0')}
               </span>
               <span className="lightbox-caption">{selectedImage.caption}</span>
             </div>
@@ -254,11 +373,20 @@ function App() {
           </div>
 
           <nav className="nav-links">
-            <a href="#abstract">Abstract</a>
-            <a href="#research">Research</a>
-            <a href="#findings">Findings</a>
-            <a href="#contact">Contact</a>
+            {navigationLinks.map(({ id, label }) => (
+              <a
+                className={activeSection === id ? 'active' : ''}
+                aria-current={activeSection === id ? 'location' : undefined}
+                href={`#${id}`}
+                key={id}
+              >
+                {label}
+              </a>
+            ))}
           </nav>
+        </div>
+        <div className="scroll-progress" aria-hidden="true">
+          <span ref={scrollProgressRef} />
         </div>
       </header>
 
@@ -386,6 +514,25 @@ function App() {
           </div>
         </section>
 
+        <section id="process" className="section process-section">
+          <div className="container">
+            <p className="section-tag">Project Process</p>
+            <h2>From Research to Evaluation</h2>
+            <p className="process-intro">
+              A clear path from understanding the site to reviewing the finished arena proposal.
+            </p>
+            <ol className="process-timeline">
+              {processSteps.map((step, index) => (
+                <li className="process-step" key={step.title}>
+                  <span className="process-index">{String(index + 1).padStart(2, '0')}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
         <section id="findings" className="section">
           <div className="container">
             <p className="section-tag">Key Outcomes</p>
@@ -404,12 +551,37 @@ function App() {
           </div>
         </section>
 
-        <section className="section alt-section">
+        <section id="gallery" className="section alt-section">
           <div className="container">
             <p className="section-tag">Portfolio Showcase</p>
             <h2>Photo Gallery</h2>
+            <div className="gallery-toolbar">
+              <div className="gallery-filters" role="group" aria-label="Filter photos by category">
+                {galleryFilters.map((filter) => {
+                  const count = filter.id === 'all'
+                    ? galleryImages.length
+                    : galleryImages.filter((image) => image.category === filter.id).length;
+
+                  return (
+                    <button
+                      className={`gallery-filter ${activeGalleryFilter === filter.id ? 'active' : ''}`}
+                      type="button"
+                      key={filter.id}
+                      aria-pressed={activeGalleryFilter === filter.id}
+                      onClick={() => setActiveGalleryFilter(filter.id)}
+                    >
+                      {filter.label}
+                      <span>{String(count).padStart(2, '0')}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="gallery-results" aria-live="polite">
+                Showing <strong>{filteredGalleryImages.length}</strong> of {galleryImages.length} photos
+              </p>
+            </div>
             <div className="showcase-grid" id="photo-gallery">
-              {galleryImages.map((image, index) => (
+              {filteredGalleryImages.map(({ image, index }) => (
                 <div className="showcase-card" key={image.src}>
                   <div className="showcase-placeholder image-placeholder">
                     <button
@@ -434,7 +606,7 @@ function App() {
           </div>
         </section>
 
-        <section className="section">
+        <section id="media" className="section">
           <div className="container">
             <p className="section-tag">Media</p>
             <h2>Video Gallery</h2>
@@ -484,6 +656,20 @@ function App() {
           <p>© <span id="year">{new Date().getFullYear()}</span> Jayson. All rights reserved.</p>
         </div>
       </footer>
+
+      <button
+        className={`back-to-top ${showBackToTop ? 'visible' : ''}`}
+        type="button"
+        aria-label="Back to top"
+        aria-hidden={!showBackToTop}
+        tabIndex={showBackToTop ? 0 : -1}
+        onClick={() => window.scrollTo({
+          top: 0,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        })}
+      >
+        ↑
+      </button>
     </>
   );
 }
