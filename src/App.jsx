@@ -17,6 +17,7 @@ const photoAssets = import.meta.glob([
 const galleryImages = Array.from({ length: 26 }, (_, index) => ({
   src: photoAssets[`../Photos/${index + 1}.png`],
   alt: `Portfolio photo ${index + 1}`,
+  caption: 'CHMSU PRISM portfolio',
 }));
 
 const contactLinks = [
@@ -132,7 +133,7 @@ function App() {
 
     revealElements.forEach((element, index) => {
       element.classList.add('reveal');
-      element.style.setProperty('--reveal-delay', `${(index % 3) * 90}ms`);
+      element.style.setProperty('--reveal-delay', `${(index % 4) * 75}ms`);
       observer.observe(element);
     });
 
@@ -202,6 +203,12 @@ function App() {
             <button className="lightbox-nav next" type="button" aria-label="Next image" onClick={goToNext}>
               ›
             </button>
+            <div className="lightbox-meta" aria-live="polite" aria-atomic="true">
+              <span className="lightbox-count">
+                Photo {String(selectedIndex + 1).padStart(2, '0')} / {String(galleryImages.length).padStart(2, '0')}
+              </span>
+              <span className="lightbox-caption">{selectedImage.caption}</span>
+            </div>
           </>
         )}
       </div>
@@ -257,6 +264,17 @@ function App() {
 
       <main>
         <section className="hero">
+          <div className="hero-blueprint" aria-hidden="true">
+            <svg viewBox="0 0 480 320" fill="none">
+              <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M54 264V112L240 34l186 78v152H54Z" />
+                <path d="M54 112h372M54 150h372M54 188h372M54 226h372M54 264h372" />
+                <path d="M92 124v140m52-162v162m52-184v184m88-184v184m52-162v162m52-140v140" />
+                <path d="M34 112h-18m18 152h-18m18-152v152m412-152h18m-18 152h18m-18-152v152" strokeDasharray="5 7" />
+                <path d="M240 34V14m-8 8h16" strokeDasharray="3 5" />
+              </g>
+            </svg>
+          </div>
           <div className="container hero-grid">
             <div>
               <div className="hero-icon" aria-hidden="true">
@@ -394,7 +412,21 @@ function App() {
               {galleryImages.map((image, index) => (
                 <div className="showcase-card" key={image.src}>
                   <div className="showcase-placeholder image-placeholder">
-                    <img src={image.src} alt={image.alt} loading="lazy" decoding="async" onClick={() => openLightbox(index)} />
+                    <button
+                      className="gallery-photo-button"
+                      type="button"
+                      aria-label={`Open photo ${index + 1} of ${galleryImages.length}`}
+                      onClick={() => openLightbox(index)}
+                    >
+                      <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
+                      <span className="gallery-photo-index" aria-hidden="true">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                    </button>
+                  </div>
+                  <div className="gallery-meta">
+                    <span>{image.caption}</span>
+                    <span>{String(index + 1).padStart(2, '0')} / {String(galleryImages.length).padStart(2, '0')}</span>
                   </div>
                 </div>
               ))}
