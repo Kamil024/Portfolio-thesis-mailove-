@@ -1,7 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+const photoAssets = import.meta.glob([
+  '../Photos/[0-9]*.png',
+  '../Photos/Betita.jpg',
+  '../Photos/Diaboco.jpg',
+  '../Photos/Jalandoni,.jpg',
+  '../Photos/Macapobre.jpg',
+  '../Photos/Purisima.jpg',
+  '../Photos/Ybañez.jpg',
+], {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
 const galleryImages = Array.from({ length: 26 }, (_, index) => ({
-  src: `${import.meta.env.BASE_URL}Photos/${index + 1}.png`,
+  src: photoAssets[`../Photos/${index + 1}.png`],
   alt: `Portfolio photo ${index + 1}`,
 }));
 
@@ -310,7 +324,7 @@ function App() {
                   ['Ybañez.jpg', 'Ybañez, Renier V.'],
                 ].map(([file, name]) => (
                   <figure className="researcher-card" key={name}>
-                    <img src={`${import.meta.env.BASE_URL}Photos/${file}`} alt={name} />
+                    <img src={photoAssets[`../Photos/${file}`]} alt={name} loading="lazy" decoding="async" />
                     <figcaption>{name}</figcaption>
                   </figure>
                 ))}
@@ -345,7 +359,7 @@ function App() {
               {galleryImages.map((image, index) => (
                 <div className="showcase-card" key={image.src}>
                   <div className="showcase-placeholder image-placeholder">
-                    <img src={image.src} alt={image.alt} onClick={() => openLightbox(index)} />
+                    <img src={image.src} alt={image.alt} loading="lazy" decoding="async" onClick={() => openLightbox(index)} />
                   </div>
                 </div>
               ))}
