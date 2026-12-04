@@ -192,7 +192,13 @@ function App() {
             <button className="lightbox-nav prev" type="button" aria-label="Previous image" onClick={goToPrevious}>
               ‹
             </button>
-            <img id="lightbox-image" src={selectedImage.src} alt={selectedImage.alt} />
+            <img
+              key={selectedIndex}
+              className="lightbox-photo"
+              id="lightbox-image"
+              src={selectedImage.src}
+              alt={selectedImage.alt}
+            />
             <button className="lightbox-nav next" type="button" aria-label="Next image" onClick={goToNext}>
               ›
             </button>
