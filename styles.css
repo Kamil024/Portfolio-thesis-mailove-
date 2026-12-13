@@ -94,7 +94,7 @@ body::before {
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(rgba(0, 0, 0, 0.52), rgba(0, 0, 0, 0.72)),
-    url("Photos/Background2.png");
+    url("Photos/Background2.webp");
   background-size: 28px 28px, 28px 28px, cover, cover;
   background-position: center, center, center, center;
   background-repeat: repeat, repeat, no-repeat, no-repeat;
@@ -1371,6 +1371,15 @@ h1 span {
 }
 
 @media (max-width: 860px) {
+  html,
+  body * {
+    cursor: auto;
+  }
+
+  .cursor {
+    display: none;
+  }
+
   .hero-grid,
   .two-col,
   .card-grid,
@@ -1430,6 +1439,25 @@ h1 span {
 }
 
 @media (max-width: 540px) {
+  .showcase-grid {
+    gap: 0.8rem;
+  }
+
+  .showcase-card {
+    padding: 0.75rem;
+  }
+
+  .image-placeholder,
+  .image-placeholder img {
+    min-height: 220px;
+    height: 220px;
+  }
+
+  .featured-video-placeholder,
+  .featured-video-placeholder iframe {
+    min-height: 220px;
+  }
+
   .process-timeline {
     grid-template-columns: 1fr;
     gap: 1.2rem;

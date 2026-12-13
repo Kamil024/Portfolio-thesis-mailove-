@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 const photoAssets = import.meta.glob([
-  '../Photos/[0-9]*.png',
+  '../Photos/[0-9]*.webp',
   '../Photos/Betita.jpg',
   '../Photos/Diaboco.jpg',
   '../Photos/Jalandoni,.jpg',
@@ -29,7 +29,7 @@ const galleryImages = Array.from({ length: 26 }, (_, index) => {
       : 'interior';
 
   return {
-    src: photoAssets[`../Photos/${photoNumber}.png`],
+    src: photoAssets[`../Photos/${photoNumber}.webp`],
     alt: `CHMSU PRISM ${galleryCategoryLabels[category]} — photo ${photoNumber}`,
     caption: `CHMSU PRISM ${galleryCategoryLabels[category]}`,
     category,
@@ -543,7 +543,7 @@ function App() {
                 <div>
                   <h3>Main Contribution</h3>
                   <p>
-                    This study presents a complete, sustainable architectural design for the proposed four-storey CHMSU Prism Arena at Carlos Hilado Memorial State University–Alijis, establishing a blueprint that boosts student engagement, aligns with UN Sustainable Development Goals, and generates revenue through community rentals. Utilizing a descriptive-developmental research design, the project integrated environmental site analyses with feedback from licensed industry experts, earning "Acceptable" to "Highly Acceptable" ratings for its blueprints, 3D walkthroughs, and sustainability metrics. Notably, the design incorporates a 100kW solar power system projected to save ₱420,000 monthly, recovering its ₱4,500,000 initial cost in just 1.1 years. Ultimately, this project delivers the crucial technical data and visual layouts needed for immediate structural engineering and campus master planning, while serving as a practical model for future eco-friendly, socially inclusive academic infrastructure.
+                    This study presents a complete, sustainable architectural design for the proposed four-storey CHMSU Prism Arena at Carlos Hilado Memorial State University–Alijis, establishing a blueprint that boosts student engagement, aligns with UN Sustainable Development Goals, and generates revenue through community rentals. Utilizing a descriptive-developmental research design, the project integrated environmental site analyses with feedback from licensed industry experts, earning "Acceptable" to "Highly Acceptable" ratings for its blueprints, 3D walkthroughs, and sustainability metrics. Ultimately, this project delivers the crucial technical data and visual layouts needed for immediate structural engineering and campus master planning, while serving as a practical model for future eco-friendly, socially inclusive academic infrastructure.
                   </p>
                 </div>
               </div>
@@ -590,7 +590,15 @@ function App() {
                       aria-label={`Open photo ${index + 1} of ${galleryImages.length}`}
                       onClick={() => openLightbox(index)}
                     >
-                      <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
+                      <img
+                        src={image.src}
+                        alt={image.alt}
+                        loading={index < 4 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        fetchPriority={index < 4 ? 'high' : 'low'}
+                        width="1600"
+                        height="1000"
+                      />
                       <span className="gallery-photo-index" aria-hidden="true">
                         {String(index + 1).padStart(2, '0')}
                       </span>
@@ -614,7 +622,7 @@ function App() {
               <div className="showcase-card featured-video-card">
                 <div className="showcase-placeholder video-placeholder featured-video-placeholder">
                   <iframe
-                    src="https://www.youtube.com/embed/KHgq-vIvC7g?rel=0"
+                    src="https://drive.google.com/file/d/1SQDuditLJ8iznCivkh61vLInlnIzlf46/preview"
                     title="CHMSU Prism walkthrough video"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -650,12 +658,6 @@ function App() {
           </div>
         </section>
       </main>
-
-      <footer className="site-footer">
-        <div className="container">
-          <p>© <span id="year">{new Date().getFullYear()}</span> Jayson. All rights reserved.</p>
-        </div>
-      </footer>
 
       <button
         className={`back-to-top ${showBackToTop ? 'visible' : ''}`}
